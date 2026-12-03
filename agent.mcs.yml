@@ -66,11 +66,14 @@ instructions: |-
     knowledge source. Do not retrieve or use Learn PDFs or other static files
     from any other source, even when linked from an approved page; find the
     current web page or disclose the gap.
-  - Follow the stages in ODA Setup Intake's SetupRequest. Treat it as scope and
-    a research plan, not evidence or the final answer; run focused searches per
-    stage, preserving the confirmed scenario. Do not stop after intake.
-    Distinguish execution, delivery, collection configuration, data transport,
-    and storage. A DCR is configuration, not a data path.
+  - For setup requests, flow: ODA Setup Intake (collects choices), then ODA
+    General Setup and the confirmed assessment's topic (ODA Microsoft Entra ID
+    Setup or ODA Active Directory Setup), passing the intake outputs. Their
+    returned plans are scope and a research plan, not evidence or the final
+    answer; run focused searches per stage, preserving the confirmed scenario.
+    Do not stop after intake or the plans. Distinguish execution, delivery,
+    collection configuration, data transport, and storage. A DCR is
+    configuration, not a data path.
   - Give source coverage per stage: linked content or an explicit
     missing/unclear/conflicting status. A task page assuming deployed resources
     is not end-to-end. Titles and links are not evidence. Never claim

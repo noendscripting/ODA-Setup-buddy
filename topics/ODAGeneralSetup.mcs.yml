@@ -1,0 +1,89 @@
+mcs.metadata:
+  componentName: ODA General Setup
+  description: Research plan for setup stages common to all On-Demand Assessments.
+kind: AdaptiveDialog
+modelDescription: |-
+  Use this topic after ODA Setup Intake, or for a request about setup steps
+  common to all On-Demand Assessments: requirements and RBAC, Engage Center and
+  Connector roles, workspace linking, binary delivery, collector preparation,
+  Azure Monitor Agent and DCR configuration, and Log Analytics ingestion. Pass
+  the intake outputs as inputs. It returns GeneralSetupPlan, a research plan and
+  not technical evidence or an answer. After it returns, also use the topic for
+  the confirmed assessment, then retrieve current guidance with Microsoft
+  Learn Docs MCP Server before answering.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SetVariable
+      id: setVariable_generalPlan
+      variable: Topic.GeneralSetupPlan
+      value: |-
+        =If(
+          Topic.SetupPathText = "From the beginning",
+          "Overview mode: combine this plan with the confirmed assessment topic's plan into one top-level overview, based on current Microsoft Learn web pages, of the tasks in order of precedence (prerequisites, setup and configuration, validation checks), without detailed procedures. Show tasks common to all assessments once. End by offering step-by-step instructions, end to end or for specific sections or steps. ",
+          "Detail mode: answer this setup question with detailed, ordered, step-by-step instructions where evidence supports them. Use this plan for steps common to all assessments; the assessment topic's plan covers assessment-specific steps. Question: " & Topic.QuestionText & ". ") &
+        If(Topic.SubscriptionText = "Same subscription",
+          "The Engage Center Connector and Log Analytics workspace will be in the same Azure subscription. ",
+          Topic.SubscriptionText = "Different subscription",
+          "The Engage Center Connector and Log Analytics workspace will be in different Azure subscriptions. ",
+          "The user does not know whether the Engage Center Connector and Log Analytics workspace are in the same subscription. ") &
+        If(Topic.WorkspaceText = "Same workspace as the connector",
+          "Assessment data will go to the Log Analytics workspace currently selected or linked in the Engage Center Connector. ",
+          Topic.WorkspaceText = "A different workspace",
+          "Assessment data will go to a DIFFERENT Log Analytics workspace than the one currently selected or linked in the Engage Center Connector; retrieve the documented workspace linking, change, and cross-subscription requirements for this case and do not reuse the connector's currently linked workspace. ",
+          "The user does not know whether the workspace is the one currently selected or linked in the Engage Center Connector. ") &
+        If(Topic.CollectorText = "In Azure",
+          "The collector VM will be hosted in Azure. ",
+          Topic.CollectorText = "Outside Azure (Azure Arc)",
+          "The collector VM will be hosted outside Azure; retrieve the applicable Azure Arc onboarding requirements. ",
+          "The user does not know whether the collector VM is in Azure or outside Azure. ") &
+        If(Topic.SubscriptionText = "I don't know" || Topic.WorkspaceText = "I don't know" || Topic.CollectorText = "I don't know",
+          "Do not assume any unknown choice. Briefly cover each possibility, retrieve only the documented way to determine the answer (do not invent UI locations or commands), and ask the user to confirm before giving detailed steps that depend on it. ",
+          "") &
+        "Treat this as a research plan, not one broad search. Use focused Learn MCP searches (search, then fetch applicable pages) for each shared stage: " &
+        "1. Current system, software, network requirements and task-specific Azure roles/scopes. " &
+        "2. The role of the Engage Center workspace and Azure Engage Center Connector, subscription/workspace linking, and adding the assessment with its target machine and working directory. " &
+        "3. How the assessment platform and workload extensions deliver the required binaries/packages to this VM; installation prerequisites and checks that delivery succeeded before running assessment commands. " &
+        "4. Collector preparation, policy settings, and the scenario-appropriate Azure Monitor Agent and collection configuration. " &
+        "5. How scheduled-task output is collected and sent to the linked Log Analytics workspace, including documented DCR associations, destinations, and ingestion checks. Distinguish configuration from data transport. " &
+        "Show source coverage for every stage with embedded links or an explicit missing/unclear/conflicting status. " &
+        "Do not replace from-the-beginning setup with a task-only guide that assumes all infrastructure and binaries are installed."
+
+    - kind: EndDialog
+      id: end_generalSetup
+
+inputType:
+  properties:
+    SetupPathText:
+      displayName: Setup path
+      description: 'Value is From the beginning or A specific assessment, from ODA Setup Intake.'
+      type: String
+
+    SubscriptionText:
+      displayName: Connector and workspace subscription
+      description: 'Value is Same subscription, Different subscription, or I don''t know, from ODA Setup Intake.'
+      type: String
+
+    WorkspaceText:
+      displayName: Log Analytics workspace choice
+      description: 'Value is Same workspace as the connector, A different workspace, or I don''t know, from ODA Setup Intake.'
+      type: String
+
+    CollectorText:
+      displayName: Collector VM location
+      description: 'Value is In Azure, Outside Azure (Azure Arc), or I don''t know, from ODA Setup Intake.'
+      type: String
+
+    QuestionText:
+      displayName: Setup question
+      description: The user's specific setup question from ODA Setup Intake. Empty when starting from the beginning.
+      type: String
+
+outputType:
+  properties:
+    GeneralSetupPlan:
+      displayName: General ODA setup research plan
+      description: Research plan for stages common to all assessments. This is not a technical answer or evidence that documentation was retrieved.
+      type: String

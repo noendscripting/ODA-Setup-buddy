@@ -39,9 +39,16 @@ capabilities are not authorized by this work.
 
 - [Original instructions](ORIGINAL-AGENT-INSTRUCTIONS.md) are preserved verbatim
   as the prefix of [active agent instructions](agent.mcs.yml).
-- [ODA setup intake](topics/ODASetupIntake.mcs.yml) asks the original setup
-  questions and returns typed scenario context to generative orchestration.
-  It no longer generates the technical answer directly.
+- [ODA setup intake](topics/ODASetupIntake.mcs.yml) only asks the setup
+  questions (path, subscription, Log Analytics workspace, collector location,
+  assessment, optional question; each scenario question allows "I don't know")
+  and returns typed choices. Orchestration then uses
+  [ODA General Setup](topics/ODAGeneralSetup.mcs.yml) for stages common to all
+  assessments and the assessment's topic
+  ([Entra ID](topics/ODAEntraIDSetup.mcs.yml) or
+  [Active Directory](topics/ODAActiveDirectorySetup.mcs.yml)); each returns a
+  research plan, not evidence. The previous single `SetupRequest` output was
+  replaced. Routing between topics is orchestrator-driven and unverified.
 - The [Learn MCP action](actions/MicrosoftLearnDocsMCP-MicrosoftLearnDocsMCPServer.mcs.yml)
   instructs staged retrieval across shared and workload-specific setup pages.
 - [Search fallback](topics/Search.mcs.yml) contains corresponding evidence rules.

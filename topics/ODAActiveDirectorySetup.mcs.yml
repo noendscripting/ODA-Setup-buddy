@@ -1,0 +1,47 @@
+mcs.metadata:
+  componentName: ODA Active Directory Setup
+  description: Research plan for Active Directory assessment-specific setup.
+kind: AdaptiveDialog
+modelDescription: |-
+  Use this topic after ODA General Setup when the confirmed assessment is
+  Active Directory, or for a question specific to the Active Directory
+  On-Demand Assessment. Do not use it for Microsoft Entra ID or Active Directory
+  Security. Pass the setup path and question from ODA Setup Intake. It returns
+  ADSetupPlan, a research plan and not technical evidence or an answer. Steps
+  common to all assessments are covered by ODA General Setup, not this topic.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SetVariable
+      id: setVariable_adPlan
+      variable: Topic.ADSetupPlan
+      value: |-
+        ="Assessment-specific plan for the Active Directory On-Demand Assessment only. Do not apply it to Microsoft Entra ID or Active Directory Security, and do not transfer procedures from another assessment without applicable Active Directory evidence. Use focused Learn MCP searches (search, then fetch applicable pages) for: (a) Active Directory-specific prerequisites and permissions; (b) workload-specific task setup, including the documented credential prompt after the task-creation command, execution, and results viewing in the correct product; (c) documented validation checks and common documented setup failures. For stages common to all assessments, use the ODA General Setup plan and do not restate them. " &
+        If(Topic.SetupPathText = "From the beginning",
+          "Fold these tasks into the same overview, in order of precedence. ",
+          "Question: " & Topic.QuestionText & ". Give detailed steps only for the Active Directory-specific part and refer to general setup for shared steps. ") &
+        "Show source coverage with embedded links or an explicit missing/unclear/conflicting status."
+
+    - kind: EndDialog
+      id: end_adSetup
+
+inputType:
+  properties:
+    SetupPathText:
+      displayName: Setup path
+      description: 'Value is From the beginning or A specific assessment, from ODA Setup Intake.'
+      type: String
+
+    QuestionText:
+      displayName: Setup question
+      description: The user's specific setup question from ODA Setup Intake. Empty when starting from the beginning.
+      type: String
+
+outputType:
+  properties:
+    ADSetupPlan:
+      displayName: Active Directory setup research plan
+      description: Research plan for Active Directory-specific stages. This is not a technical answer or evidence that documentation was retrieved.
+      type: String
