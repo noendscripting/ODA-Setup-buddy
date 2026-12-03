@@ -21,9 +21,11 @@ beginDialog:
       variable: Topic.GeneralSetupPlan
       value: |-
         =If(
-          Topic.SetupPathText = "From the beginning",
+          Topic.ResponseModeText = "Overview",
           "Overview mode: combine this plan with the confirmed assessment topic's plan into one top-level overview, based on current Microsoft Learn web pages, of the tasks in order of precedence (prerequisites, setup and configuration, validation checks), without detailed procedures. Show tasks common to all assessments once. End by offering step-by-step instructions, end to end or for specific sections or steps. ",
-          "Detail mode: answer this setup question with detailed, ordered, step-by-step instructions where evidence supports them. Use this plan for steps common to all assessments; the assessment topic's plan covers assessment-specific steps. Question: " & Topic.QuestionText & ". ") &
+          Topic.ResponseModeText = "Specific steps",
+          "Specific-steps mode: give detailed, ordered, step-by-step instructions, where evidence supports them, only for the steps the user requested. Use this plan for steps common to all assessments; the assessment topic's plan covers assessment-specific steps. Requested steps: " & Topic.QuestionText & ". ",
+          "End-to-end mode: give a detailed, ordered, step-by-step guide covering every stage, in order of precedence, with prerequisites, documented checks, and expected results. Combine this plan with the confirmed assessment topic's plan, showing common tasks once. Present it in the chat; do not claim to produce a downloadable document. For any stage without supporting evidence, state the gap and withhold that stage's steps. ") &
         If(Topic.SubscriptionText = "Same subscription",
           "The Engage Center Connector and Log Analytics workspace will be in the same Azure subscription. ",
           Topic.SubscriptionText = "Different subscription",
@@ -56,9 +58,9 @@ beginDialog:
 
 inputType:
   properties:
-    SetupPathText:
-      displayName: Setup path
-      description: 'Value is From the beginning or A specific assessment, from ODA Setup Intake.'
+    ResponseModeText:
+      displayName: Response mode
+      description: 'Value is Overview, Specific steps, or End-to-end, from ODA Setup Intake.'
       type: String
 
     SubscriptionText:
@@ -77,8 +79,8 @@ inputType:
       type: String
 
     QuestionText:
-      displayName: Setup question
-      description: The user's specific setup question from ODA Setup Intake. Empty when starting from the beginning.
+      displayName: Requested steps
+      description: The steps or question the user wants help with, from ODA Setup Intake. Empty unless the response mode is Specific steps.
       type: String
 
 outputType:

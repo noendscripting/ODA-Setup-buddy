@@ -168,11 +168,122 @@ beginDialog:
           condition: =Text(Topic.SetupPath) = "A specific assessment"
           actions:
             - kind: Question
-              id: question_assessmentQuestion
+              id: question_helpLevel
               alwaysPrompt: true
-              variable: init:Topic.AssessmentQuestion
-              prompt: Which setup step or configuration question do you need help with?
-              entity: StringPrebuiltEntity
+              variable: init:Topic.HelpLevel
+              prompt: What kind of help do you need?
+              entity:
+                kind: EmbeddedEntity
+                definition:
+                  kind: ClosedListEntity
+                  items:
+                    - id: GeneralGuidance
+                      displayName: General guidance
+                      synonyms:
+                        - Overview
+                        - High level
+                        - General
+
+                    - id: SpecificSteps
+                      displayName: Specific steps
+                      synonyms:
+                        - Specific
+                        - Certain steps
+                        - A step
+
+                    - id: EndToEnd
+                      displayName: Detailed end-to-end guide
+                      synonyms:
+                        - End to end
+                        - Detailed guide
+                        - Full setup
+                        - Detailed
+
+            - kind: ConditionGroup
+              id: condition_specificSteps
+              conditions:
+                - id: condition_askSteps
+                  condition: =Text(Topic.HelpLevel) = "Specific steps"
+                  actions:
+                    - kind: Question
+                      id: question_steps
+                      alwaysPrompt: true
+                      variable: init:Topic.StepsChoice
+                      prompt: Which steps do you need help with?
+                      entity:
+                        kind: EmbeddedEntity
+                        definition:
+                          kind: ClosedListEntity
+                          items:
+                            - id: StepRequirements
+                              displayName: Requirements and RBAC
+                              synonyms:
+                                - Prerequisites
+                                - Permissions
+                                - Roles
+
+                            - id: StepConnector
+                              displayName: Engage Center Connector and workspace linking
+                              synonyms:
+                                - Connector
+                                - Workspace linking
+                                - Link workspace
+
+                            - id: StepAddAssessment
+                              displayName: Adding the assessment to the connector
+                              synonyms:
+                                - Add assessment
+                                - Target machine
+                                - Working directory
+
+                            - id: StepBinaries
+                              displayName: Binary delivery to the collector VM
+                              synonyms:
+                                - Binaries
+                                - Extensions
+                                - Software delivery
+
+                            - id: StepCollector
+                              displayName: Collector preparation, Azure Monitor Agent and DCR
+                              synonyms:
+                                - Collector
+                                - Azure Monitor Agent
+                                - AMA
+                                - DCR
+                                - Azure Arc
+
+                            - id: StepIngestion
+                              displayName: Log Analytics ingestion and validation
+                              synonyms:
+                                - Ingestion
+                                - Log Analytics
+                                - Validation
+
+                            - id: StepTask
+                              displayName: Assessment task setup, execution and results
+                              synonyms:
+                                - Task
+                                - Scheduled task
+                                - Results
+
+                            - id: StepOther
+                              displayName: Something else
+                              synonyms:
+                                - Other
+                                - Not listed
+
+                    - kind: ConditionGroup
+                      id: condition_otherSteps
+                      conditions:
+                        - id: condition_askOther
+                          condition: =Text(Topic.StepsChoice) = "Something else"
+                          actions:
+                            - kind: Question
+                              id: question_stepsOther
+                              alwaysPrompt: true
+                              variable: init:Topic.StepsOther
+                              prompt: Describe the setup step or configuration question you need help with.
+                              entity: StringPrebuiltEntity
 
     - kind: SetVariable
       id: setVariable_outSetupPath
@@ -200,9 +311,19 @@ beginDialog:
       value: =Text(Topic.CollectorLocation)
 
     - kind: SetVariable
+      id: setVariable_outMode
+      variable: Topic.ResponseModeText
+      value: |-
+        =If(Text(Topic.SetupPath) = "From the beginning", "Overview",
+            Text(Topic.HelpLevel) = "General guidance", "Overview",
+            Text(Topic.HelpLevel) = "Specific steps", "Specific steps",
+            "End-to-end")
+
+    - kind: SetVariable
       id: setVariable_outQuestion
       variable: Topic.QuestionText
-      value: =Coalesce(Topic.AssessmentQuestion, "")
+      value: |-
+        =If(Text(Topic.StepsChoice) = "Something else", Coalesce(Topic.StepsOther, ""), Coalesce(Text(Topic.StepsChoice), ""))
 
     - kind: EndDialog
       id: end_setupIntake
@@ -235,7 +356,12 @@ outputType:
       description: 'Value is In Azure, Outside Azure (Azure Arc), or I don''t know.'
       type: String
 
+    ResponseModeText:
+      displayName: Response mode
+      description: 'Value is Overview, Specific steps, or End-to-end.'
+      type: String
+
     QuestionText:
-      displayName: Setup question
-      description: The user's specific setup question. Empty when starting from the beginning.
+      displayName: Requested steps
+      description: The steps or question the user wants help with. Empty unless the response mode is Specific steps.
       type: String

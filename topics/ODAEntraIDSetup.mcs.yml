@@ -19,9 +19,11 @@ beginDialog:
       variable: Topic.EntraSetupPlan
       value: |-
         ="Assessment-specific plan for the Microsoft Entra ID On-Demand Assessment only. Do not apply it to Active Directory or Active Directory Security, and do not transfer procedures from another assessment without applicable Entra evidence. Use focused Learn MCP searches (search, then fetch applicable pages) for: (a) Entra-specific prerequisites and permissions; (b) workload-specific task setup, execution, and results viewing in the correct product; (c) documented validation checks and common documented setup failures. For stages common to all assessments, use the ODA General Setup plan and do not restate them. " &
-        If(Topic.SetupPathText = "From the beginning",
+        If(Topic.ResponseModeText = "Overview",
           "Fold these tasks into the same overview, in order of precedence. ",
-          "Question: " & Topic.QuestionText & ". Give detailed steps only for the Entra-specific part and refer to general setup for shared steps. ") &
+          Topic.ResponseModeText = "Specific steps",
+          "Requested steps: " & Topic.QuestionText & ". Give detailed steps only for the Entra-specific part and refer to general setup for shared steps. ",
+          "Include the Entra-specific stages, in order of precedence, in the end-to-end guide with detailed steps. ") &
         "Show source coverage with embedded links or an explicit missing/unclear/conflicting status."
 
     - kind: EndDialog
@@ -29,14 +31,14 @@ beginDialog:
 
 inputType:
   properties:
-    SetupPathText:
-      displayName: Setup path
-      description: 'Value is From the beginning or A specific assessment, from ODA Setup Intake.'
+    ResponseModeText:
+      displayName: Response mode
+      description: 'Value is Overview, Specific steps, or End-to-end, from ODA Setup Intake.'
       type: String
 
     QuestionText:
-      displayName: Setup question
-      description: The user's specific setup question from ODA Setup Intake. Empty when starting from the beginning.
+      displayName: Requested steps
+      description: The steps or question the user wants help with, from ODA Setup Intake. Empty unless the response mode is Specific steps.
       type: String
 
 outputType:
