@@ -45,16 +45,96 @@ beginDialog:
     - kind: Question
       id: question_connectorSubscription
       alwaysPrompt: true
-      variable: init:Topic.ConnectorSameSubscription
+      variable: init:Topic.ConnectorSubscription
       prompt: Will the Engage Center Connector be located in the same Azure subscription as the Log Analytics workspace?
-      entity: BooleanPrebuiltEntity
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - id: SameSubscription
+              displayName: Same subscription
+              synonyms:
+                - Same
+                - Yes
+
+            - id: DifferentSubscription
+              displayName: Different subscription
+              synonyms:
+                - Different
+                - No
+
+            - id: SubscriptionUnknown
+              displayName: I don't know
+              synonyms:
+                - Not sure
+                - Unsure
+                - Unknown
+
+    - kind: Question
+      id: question_workspace
+      alwaysPrompt: true
+      variable: init:Topic.WorkspaceChoice
+      prompt: Will assessment data go to the Log Analytics workspace that is currently selected or linked in the Engage Center Connector, or to a different workspace?
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - id: ConnectorWorkspace
+              displayName: Same workspace as the connector
+              synonyms:
+                - Same workspace
+                - Same
+                - The linked workspace
+                - Currently selected
+
+            - id: DifferentWorkspace
+              displayName: A different workspace
+              synonyms:
+                - Different workspace
+                - Different
+                - Another workspace
+
+            - id: WorkspaceUnknown
+              displayName: I don't know
+              synonyms:
+                - Not sure
+                - Unsure
+                - Unknown
 
     - kind: Question
       id: question_collectorLocation
       alwaysPrompt: true
-      variable: init:Topic.CollectorInAzure
-      prompt: Will the collector VM be hosted in Azure? Answer No if it will be hosted outside Azure.
-      entity: BooleanPrebuiltEntity
+      variable: init:Topic.CollectorLocation
+      prompt: Will the collector VM be hosted in Azure, or outside Azure (which requires Azure Arc)?
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - id: AzureVM
+              displayName: In Azure
+              synonyms:
+                - Azure VM
+                - Azure
+                - Yes
+
+            - id: OutsideAzure
+              displayName: Outside Azure (Azure Arc)
+              synonyms:
+                - Outside Azure
+                - Azure Arc
+                - Arc
+                - On-premises
+                - No
+
+            - id: LocationUnknown
+              displayName: I don't know
+              synonyms:
+                - Not sure
+                - Unsure
+                - Unknown
 
     - kind: Question
       id: question_assessment
@@ -96,12 +176,24 @@ beginDialog:
       id: setVariable_scenario
       variable: Topic.Scenario
       value: |-
-        =If(Topic.ConnectorSameSubscription,
+        =If(Text(Topic.ConnectorSubscription) = "Same subscription",
             "The Engage Center Connector and Log Analytics workspace will be in the same Azure subscription. ",
-            "The Engage Center Connector and Log Analytics workspace will be in different Azure subscriptions. ") &
-          If(Topic.CollectorInAzure,
+            Text(Topic.ConnectorSubscription) = "Different subscription",
+            "The Engage Center Connector and Log Analytics workspace will be in different Azure subscriptions. ",
+            "The user does not know whether the Engage Center Connector and Log Analytics workspace are in the same subscription. ") &
+          If(Text(Topic.WorkspaceChoice) = "Same workspace as the connector",
+            "Assessment data will go to the Log Analytics workspace currently selected or linked in the Engage Center Connector. ",
+            Text(Topic.WorkspaceChoice) = "A different workspace",
+            "Assessment data will go to a DIFFERENT Log Analytics workspace than the one currently selected or linked in the Engage Center Connector; retrieve the documented workspace linking, change, and cross-subscription requirements for this case and do not reuse the connector's currently linked workspace. ",
+            "The user does not know whether the workspace is the one currently selected or linked in the Engage Center Connector. ") &
+          If(Text(Topic.CollectorLocation) = "In Azure",
             "The collector VM will be hosted in Azure. ",
-            "The collector VM will be hosted outside Azure; retrieve the applicable Azure Arc onboarding requirements. ")
+            Text(Topic.CollectorLocation) = "Outside Azure (Azure Arc)",
+            "The collector VM will be hosted outside Azure; retrieve the applicable Azure Arc onboarding requirements. ",
+            "The user does not know whether the collector VM is in Azure or outside Azure. ") &
+          If(Text(Topic.ConnectorSubscription) = "I don't know" || Text(Topic.WorkspaceChoice) = "I don't know" || Text(Topic.CollectorLocation) = "I don't know",
+            "Do not assume any unknown choice. Briefly cover each possibility, retrieve only the documented way to determine the answer (do not invent UI locations or commands), and ask the user to confirm before giving detailed steps that depend on it. ",
+            "")
 
     - kind: SetVariable
       id: setVariable_setupRequest
