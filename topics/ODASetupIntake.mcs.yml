@@ -7,11 +7,12 @@ modelDescription: |-
   assessment's setup, specific steps, or an end-to-end guide, or directly asks
   for a guided setup walkthrough for Microsoft Entra ID or Active Directory.
   Not for a generic request such as "I need help setting up ODA" (use ODA Setup
-  Overview first) or for direct factual questions. It only collects setup
-  choices and returns typed outputs, not a plan, evidence, or an answer. Call it
-  once per request; assessment, subscription, workspace, and collector answers
-  are remembered for the conversation and not asked again ("start over" clears
-  them). Afterwards use ODA General Setup and the confirmed assessment's topic,
+  Overview first) or for direct factual questions. It collects setup choices and
+  returns typed outputs, not a plan, evidence, or an answer. Pass as inputs
+  anything the user already stated (assessment, subscription, workspace,
+  collector location) so it is not asked again. Call it once per request;
+  answers are remembered for the conversation ("start over" clears them).
+  Afterwards use ODA General Setup and the confirmed assessment's topic,
   passing these outputs, then retrieve guidance with Microsoft Learn Docs MCP
   Server before answering.
 beginDialog:
@@ -19,122 +20,212 @@ beginDialog:
   id: main
   intent: {}
   actions:
-    - kind: Question
-      id: question_assessment
-      alwaysPrompt: false
-      variable: init:Global.ODAAssessment
-      prompt: Which assessment do you want to configure?
-      entity:
-        kind: EmbeddedEntity
-        definition:
-          kind: ClosedListEntity
-          items:
-            - id: EntraID
-              displayName: Microsoft Entra ID
-              synonyms:
-                - Entra ID
-                - Entra
-                - Azure Active Directory
+    - kind: SetVariable
+      id: setVariable_prefillAssessment
+      variable: init:Global.ODAAssessmentText
+      value: |-
+        =If(!IsBlank(Global.ODAAssessmentText), Global.ODAAssessmentText,
+            "entra" in Lower(Coalesce(Topic.AssessmentHint, "")) || "azure ad" in Lower(Coalesce(Topic.AssessmentHint, "")) || "azure active directory" in Lower(Coalesce(Topic.AssessmentHint, "")), "Microsoft Entra ID",
+            "active directory" in Lower(Coalesce(Topic.AssessmentHint, "")) || " ad " in Lower(" " & Coalesce(Topic.AssessmentHint, "") & " "), "Active Directory",
+            "")
 
-            - id: ActiveDirectory
-              displayName: Active Directory
-              synonyms:
-                - AD
-                - Active Directory Assessment
+    - kind: SetVariable
+      id: setVariable_prefillSubscription
+      variable: init:Global.ODASubscriptionText
+      value: |-
+        =If(!IsBlank(Global.ODASubscriptionText), Global.ODASubscriptionText,
+            "different" in Lower(Coalesce(Topic.SubscriptionHint, "")), "Different subscription",
+            "same" in Lower(Coalesce(Topic.SubscriptionHint, "")), "Same subscription",
+            "")
 
-    - kind: Question
-      id: question_connectorSubscription
-      alwaysPrompt: false
-      variable: init:Global.ODASubscription
-      prompt: Will the Engage Center Connector be located in the same Azure subscription as the Log Analytics workspace?
-      entity:
-        kind: EmbeddedEntity
-        definition:
-          kind: ClosedListEntity
-          items:
-            - id: SameSubscription
-              displayName: Same subscription
-              synonyms:
-                - Same
-                - Yes
+    - kind: SetVariable
+      id: setVariable_prefillWorkspace
+      variable: init:Global.ODAWorkspaceText
+      value: |-
+        =If(!IsBlank(Global.ODAWorkspaceText), Global.ODAWorkspaceText,
+            "different" in Lower(Coalesce(Topic.WorkspaceHint, "")) || "another" in Lower(Coalesce(Topic.WorkspaceHint, "")), "A different workspace",
+            "same" in Lower(Coalesce(Topic.WorkspaceHint, "")) || "linked" in Lower(Coalesce(Topic.WorkspaceHint, "")) || "currently" in Lower(Coalesce(Topic.WorkspaceHint, "")), "Same workspace as the connector",
+            "")
 
-            - id: DifferentSubscription
-              displayName: Different subscription
-              synonyms:
-                - Different
-                - No
+    - kind: SetVariable
+      id: setVariable_prefillCollector
+      variable: init:Global.ODACollectorText
+      value: |-
+        =If(!IsBlank(Global.ODACollectorText), Global.ODACollectorText,
+            "arc" in Lower(Coalesce(Topic.CollectorHint, "")) || "outside" in Lower(Coalesce(Topic.CollectorHint, "")) || "on-prem" in Lower(Coalesce(Topic.CollectorHint, "")) || "on prem" in Lower(Coalesce(Topic.CollectorHint, "")), "Outside Azure (Azure Arc)",
+            "azure" in Lower(Coalesce(Topic.CollectorHint, "")), "In Azure",
+            "")
 
-            - id: SubscriptionUnknown
-              displayName: I don't know
-              synonyms:
-                - Not sure
-                - Unsure
-                - Unknown
+    - kind: ConditionGroup
+      id: condition_askAssessment
+      conditions:
+        - id: condition_assessmentUnknown
+          condition: =IsBlank(Global.ODAAssessmentText)
+          actions:
+            - kind: ConditionGroup
+              id: condition_assessmentUnclear
+              conditions:
+                - id: condition_assessmentHintGiven
+                  condition: =!IsBlank(Topic.AssessmentHint)
+                  actions:
+                    - kind: SendActivity
+                      id: sendMessage_assessmentUnclear
+                      activity: I'm not clear what assessment you mean, could you select one from the list?
 
-    - kind: Question
-      id: question_workspace
-      alwaysPrompt: false
-      variable: init:Global.ODAWorkspace
-      prompt: Will assessment data go to the Log Analytics workspace that is currently selected or linked in the Engage Center Connector, or to a different workspace?
-      entity:
-        kind: EmbeddedEntity
-        definition:
-          kind: ClosedListEntity
-          items:
-            - id: ConnectorWorkspace
-              displayName: Same workspace as the connector
-              synonyms:
-                - Same workspace
-                - Same
-                - The linked workspace
-                - Currently selected
+            - kind: Question
+              id: question_assessment
+              alwaysPrompt: true
+              variable: init:Topic.Assessment
+              prompt: Which assessment do you want to configure?
+              entity:
+                kind: EmbeddedEntity
+                definition:
+                  kind: ClosedListEntity
+                  items:
+                    - id: EntraID
+                      displayName: Microsoft Entra ID
+                      synonyms:
+                        - Entra ID
+                        - Entra
+                        - Azure Active Directory
 
-            - id: DifferentWorkspace
-              displayName: A different workspace
-              synonyms:
-                - Different workspace
-                - Different
-                - Another workspace
+                    - id: ActiveDirectory
+                      displayName: Active Directory
+                      synonyms:
+                        - AD
+                        - Active Directory Assessment
 
-            - id: WorkspaceUnknown
-              displayName: I don't know
-              synonyms:
-                - Not sure
-                - Unsure
-                - Unknown
+            - kind: SetVariable
+              id: setVariable_storeAssessment
+              variable: Global.ODAAssessmentText
+              value: =Text(Topic.Assessment)
 
-    - kind: Question
-      id: question_collectorLocation
-      alwaysPrompt: false
-      variable: init:Global.ODACollector
-      prompt: Will the collector VM be hosted in Azure, or outside Azure (which requires Azure Arc)?
-      entity:
-        kind: EmbeddedEntity
-        definition:
-          kind: ClosedListEntity
-          items:
-            - id: AzureVM
-              displayName: In Azure
-              synonyms:
-                - Azure VM
-                - Azure
-                - Yes
+    - kind: ConditionGroup
+      id: condition_askSubscription
+      conditions:
+        - id: condition_subscriptionUnknown
+          condition: =IsBlank(Global.ODASubscriptionText)
+          actions:
+            - kind: Question
+              id: question_connectorSubscription
+              alwaysPrompt: true
+              variable: init:Topic.ConnectorSubscription
+              prompt: Will the Engage Center Connector be located in the same Azure subscription as the Log Analytics workspace?
+              entity:
+                kind: EmbeddedEntity
+                definition:
+                  kind: ClosedListEntity
+                  items:
+                    - id: SameSubscription
+                      displayName: Same subscription
+                      synonyms:
+                        - Same
+                        - Yes
 
-            - id: OutsideAzure
-              displayName: Outside Azure (Azure Arc)
-              synonyms:
-                - Outside Azure
-                - Azure Arc
-                - Arc
-                - On-premises
-                - No
+                    - id: DifferentSubscription
+                      displayName: Different subscription
+                      synonyms:
+                        - Different
+                        - No
 
-            - id: LocationUnknown
-              displayName: I don't know
-              synonyms:
-                - Not sure
-                - Unsure
-                - Unknown
+                    - id: SubscriptionUnknown
+                      displayName: I don't know
+                      synonyms:
+                        - Not sure
+                        - Unsure
+                        - Unknown
+
+            - kind: SetVariable
+              id: setVariable_storeSubscription
+              variable: Global.ODASubscriptionText
+              value: =Text(Topic.ConnectorSubscription)
+
+    - kind: ConditionGroup
+      id: condition_askWorkspace
+      conditions:
+        - id: condition_workspaceUnknown
+          condition: =IsBlank(Global.ODAWorkspaceText)
+          actions:
+            - kind: Question
+              id: question_workspace
+              alwaysPrompt: true
+              variable: init:Topic.WorkspaceChoice
+              prompt: Will assessment data go to the Log Analytics workspace that is currently selected or linked in the Engage Center Connector, or to a different workspace?
+              entity:
+                kind: EmbeddedEntity
+                definition:
+                  kind: ClosedListEntity
+                  items:
+                    - id: ConnectorWorkspace
+                      displayName: Same workspace as the connector
+                      synonyms:
+                        - Same workspace
+                        - Same
+                        - The linked workspace
+                        - Currently selected
+
+                    - id: DifferentWorkspace
+                      displayName: A different workspace
+                      synonyms:
+                        - Different workspace
+                        - Different
+                        - Another workspace
+
+                    - id: WorkspaceUnknown
+                      displayName: I don't know
+                      synonyms:
+                        - Not sure
+                        - Unsure
+                        - Unknown
+
+            - kind: SetVariable
+              id: setVariable_storeWorkspace
+              variable: Global.ODAWorkspaceText
+              value: =Text(Topic.WorkspaceChoice)
+
+    - kind: ConditionGroup
+      id: condition_askCollector
+      conditions:
+        - id: condition_collectorUnknown
+          condition: =IsBlank(Global.ODACollectorText)
+          actions:
+            - kind: Question
+              id: question_collectorLocation
+              alwaysPrompt: true
+              variable: init:Topic.CollectorLocation
+              prompt: Will the collector VM be hosted in Azure, or outside Azure (which requires Azure Arc)?
+              entity:
+                kind: EmbeddedEntity
+                definition:
+                  kind: ClosedListEntity
+                  items:
+                    - id: AzureVM
+                      displayName: In Azure
+                      synonyms:
+                        - Azure VM
+                        - Azure
+                        - Yes
+
+                    - id: OutsideAzure
+                      displayName: Outside Azure (Azure Arc)
+                      synonyms:
+                        - Outside Azure
+                        - Azure Arc
+                        - Arc
+                        - On-premises
+                        - No
+
+                    - id: LocationUnknown
+                      displayName: I don't know
+                      synonyms:
+                        - Not sure
+                        - Unsure
+                        - Unknown
+
+            - kind: SetVariable
+              id: setVariable_storeCollector
+              variable: Global.ODACollectorText
+              value: =Text(Topic.CollectorLocation)
 
     - kind: ConditionGroup
       id: condition_helpLevel
@@ -263,22 +354,22 @@ beginDialog:
     - kind: SetVariable
       id: setVariable_outAssessment
       variable: Topic.AssessmentText
-      value: =Text(Global.ODAAssessment)
+      value: =Global.ODAAssessmentText
 
     - kind: SetVariable
       id: setVariable_outSubscription
       variable: Topic.SubscriptionText
-      value: =Text(Global.ODASubscription)
+      value: =Global.ODASubscriptionText
 
     - kind: SetVariable
       id: setVariable_outWorkspace
       variable: Topic.WorkspaceText
-      value: =Text(Global.ODAWorkspace)
+      value: =Global.ODAWorkspaceText
 
     - kind: SetVariable
       id: setVariable_outCollector
       variable: Topic.CollectorText
-      value: =Text(Global.ODACollector)
+      value: =Global.ODACollectorText
 
     - kind: SetVariable
       id: setVariable_outMode
@@ -297,7 +388,28 @@ beginDialog:
     - kind: EndDialog
       id: end_setupIntake
 
-inputType: {}
+inputType:
+  properties:
+    AssessmentHint:
+      displayName: Assessment stated by the user
+      description: The assessment the user already named, such as Entra ID or Active Directory. Leave empty if not stated.
+      type: String
+
+    SubscriptionHint:
+      displayName: Subscription layout stated by the user
+      description: Whether the user already said the Engage Center Connector and Log Analytics workspace are in the same or different subscriptions. Leave empty if not stated.
+      type: String
+
+    WorkspaceHint:
+      displayName: Workspace choice stated by the user
+      description: Whether the user already said the Log Analytics workspace is the one linked in the Engage Center Connector or a different one. Leave empty if not stated.
+      type: String
+
+    CollectorHint:
+      displayName: Collector location stated by the user
+      description: Whether the user already said the collector VM is in Azure or outside Azure (Azure Arc). Leave empty if not stated.
+      type: String
+
 outputType:
   properties:
     AssessmentText:
