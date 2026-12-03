@@ -50,7 +50,10 @@ beginDialog:
         "3. How the assessment platform and workload extensions deliver the required binaries/packages to this VM; installation prerequisites and checks that delivery succeeded before running assessment commands. " &
         "4. Collector preparation, policy settings, and the scenario-appropriate Azure Monitor Agent and collection configuration. " &
         "5. How scheduled-task output is collected and sent to the linked Log Analytics workspace, including documented DCR associations, destinations, and ingestion checks. Distinguish configuration from data transport. " &
-        "Show source coverage for every stage with embedded links or an explicit missing/unclear/conflicting status. " &
+        "Show source coverage for every stage with embedded links or an explicit missing/unclear/conflicting status. A task page that assumes deployed resources is not an end-to-end guide, and a link or title is not evidence. " &
+        "Start shared retrieval at https://learn.microsoft.com/en-us/services-hub/microsoft-engage-center/health/get-started-with-on-demand-assessments and follow its required linked Learn web pages, including Azure pages outside the Engage Center path (Windows Server, subscription RBAC, Azure Monitor, Azure Monitor Agent, DCR, Azure Arc, Log Analytics, network basics), but not unrelated links. " &
+        "Distinguish execution, software delivery, collection configuration, data transport, and storage; a DCR is configuration, not a data path. Do not broaden version lists, merge Azure VM and Arc paths, invent output-file types or UI locations, or turn scenario choices into universal prerequisites. " &
+        "Separate required prerequisites from optional recommendations. Procedures state the scenario, supported steps, documented checks, and expected results. If a page is unclear or contradictory, withhold the affected procedure and use the ODA Gap Report topic. " &
         "Do not replace from-the-beginning setup with a task-only guide that assumes all infrastructure and binaries are installed."
 
     - kind: EndDialog

@@ -1,0 +1,46 @@
+mcs.metadata:
+  componentName: ODA Troubleshooting
+  description: Research plan and source order for ODA troubleshooting questions.
+kind: AdaptiveDialog
+modelDescription: |-
+  Use this topic for On-Demand Assessment troubleshooting: an error, failure,
+  or unexpected behavior during or after setup, including Windows Server,
+  Azure subscription RBAC, Azure Monitor, Azure Monitor Agent, DCR, Azure Arc,
+  Log Analytics, network or firewall problems, and the ODA binary folder
+  structure and log locations. Pass the symptom as input. It returns
+  TroubleshootingPlan, a research plan and not technical evidence or an answer.
+  After it returns, search the sources in the stated order before answering.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SetVariable
+      id: setVariable_troubleshootingPlan
+      variable: Topic.TroubleshootingPlan
+      value: |-
+        ="Troubleshooting request. Symptom or question: " & Coalesce(Topic.SymptomText, "not stated; ask for it if needed") & ". " &
+        "Search these sources in order and stop expanding only when the evidence is sufficient: " &
+        "1. The ADO Wiki (Azure-Commerce) knowledge source. It likely covers Windows Server OS, Azure subscription RBAC, Azure Monitor, Azure Monitor Agent (AMA), DCR configuration, Azure Arc installation, Log Analytics, network basics (stateful firewalls, network troubleshooting tools), and the ODA binary folder structure, log locations, and troubleshooting. ODA-specific content may be thin or absent: say so and do not infer ODA mechanics from generic guidance. " &
+        "2. Microsoft Learn through Microsoft Learn Docs MCP Server (search, then fetch applicable pages) for requirements and how-to. " &
+        "3. The ODA SharePoint knowledge source. " &
+        "4. The Tech Discussion Teams channel through Work IQ Teams, read-only; identify the source and date, and treat unreviewed discussion as supplementary, not as a requirement. " &
+        "Wiki, SharePoint, and Teams guidance supplements official Learn requirements and never overrides them; confirm it does not reflect old implementations. " &
+        "If no source supports an answer, report the gap, suggest the user post the question to the Tech Discussion - On-Demand Assessment Setup VTeam chat, and offer the ODA Gap Report topic. Show source coverage with embedded links or an explicit missing/unclear/conflicting status."
+
+    - kind: EndDialog
+      id: end_troubleshooting
+
+inputType:
+  properties:
+    SymptomText:
+      displayName: Symptom or question
+      description: The error, symptom, or troubleshooting question from the user.
+      type: String
+
+outputType:
+  properties:
+    TroubleshootingPlan:
+      displayName: ODA troubleshooting research plan
+      description: Research plan and source order for troubleshooting. This is not a technical answer or evidence that documentation was retrieved.
+      type: String

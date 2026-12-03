@@ -39,16 +39,27 @@ capabilities are not authorized by this work.
 
 - [Original instructions](ORIGINAL-AGENT-INSTRUCTIONS.md) are preserved verbatim
   as the prefix of [active agent instructions](agent.mcs.yml).
-- [ODA setup intake](topics/ODASetupIntake.mcs.yml) only asks the setup
-  questions (path, subscription, Log Analytics workspace, collector location,
-  assessment, optional question; each scenario question allows "I don't know")
-  and returns typed choices. Orchestration then uses
+- [ODA setup overview](topics/ODASetupOverview.mcs.yml) handles a generic setup
+  request: an overview, the decision points as questions, and the next options.
+  [ODA setup intake](topics/ODASetupIntake.mcs.yml) runs only after the user
+  picks one. It asks the decision points (assessment, subscription, Log
+  Analytics workspace, collector location, help level; each scenario question
+  allows "I don't know") and returns typed choices. Orchestration then uses
   [ODA General Setup](topics/ODAGeneralSetup.mcs.yml) for stages common to all
   assessments and the assessment's topic
   ([Entra ID](topics/ODAEntraIDSetup.mcs.yml) or
   [Active Directory](topics/ODAActiveDirectorySetup.mcs.yml)); each returns a
   research plan, not evidence. The previous single `SetupRequest` output was
   replaced. Routing between topics is orchestrator-driven and unverified.
+  Logic lives in topics and tools, not the agent instructions:
+  [ODA Troubleshooting](topics/ODATroubleshooting.mcs.yml) holds the
+  troubleshooting source order and supporting areas, and
+  [ODA Gap Report](topics/ODAGapReport.mcs.yml) holds gap/contradiction
+  reporting, the VTeam email draft, and the Copy fallback. The agent
+  instructions keep only scope, routing, and global evidence rules. The original instruction text in the agent was edited at the owner's request to
+  match this flow, so it no longer equals
+  [ORIGINAL-AGENT-INSTRUCTIONS.md](ORIGINAL-AGENT-INSTRUCTIONS.md), which is
+  kept as the earlier tested snapshot.
 - The [Learn MCP action](actions/MicrosoftLearnDocsMCP-MicrosoftLearnDocsMCPServer.mcs.yml)
   instructs staged retrieval across shared and workload-specific setup pages.
 - [Search fallback](topics/Search.mcs.yml) contains corresponding evidence rules.

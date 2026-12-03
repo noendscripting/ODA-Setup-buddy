@@ -1,0 +1,34 @@
+mcs.metadata:
+  componentName: ODA Gap Report
+  description: Plan for reporting documentation gaps or contradictions with a copy-ready draft.
+kind: AdaptiveDialog
+modelDescription: |-
+  Use this topic when retrieved evidence is missing, unclear, or contradictory
+  for an ODA setup or troubleshooting question, or when the user asks to report
+  a documentation gap or contradiction. It returns GapReportPlan, instructions
+  for describing the gap and offering a manual draft. It is not technical
+  evidence and does not send anything.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SetVariable
+      id: setVariable_gapPlan
+      variable: Topic.GapReportPlan
+      value: |-
+        ="Documentation gap or contradiction. Distinguish missing details from conflicts; never invent a conflict when a page could not be retrieved, and report retrieval failures as missing evidence. For a contradiction, give concrete examples with embedded links from the retrieved pages, withhold the affected procedure, and request clarification or technical review. Do not use internal discussion to override unclear official instructions. " &
+        "Suggest emailing all reported items together to [Tech Discussion - On-Demand Assessment Setup VTeam](mailto:d6a4891c.microsoft.com@amer.teams.ms), and suggest posting the question to the same VTeam chat. Offer a copy-ready draft containing the scenario, each gap, source URLs, relevant excerpts, impact, and the clarification needed. Ask the user to redact customer-sensitive information and credentials before sending. " &
+        "If the host provides a native Copy control, direct the user to it; otherwise offer copy-ready plain text. Never draw a fake Copy button or claim clipboard access. " &
+        "This is a manual suggestion only: never send email, post to Teams, or claim that a report was delivered."
+
+    - kind: EndDialog
+      id: end_gapReport
+
+inputType: {}
+outputType:
+  properties:
+    GapReportPlan:
+      displayName: Documentation gap report plan
+      description: Instructions for describing a documentation gap and offering a manual draft. This is not technical evidence.
+      type: String

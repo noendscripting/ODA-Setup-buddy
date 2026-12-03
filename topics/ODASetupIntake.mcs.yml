@@ -1,48 +1,48 @@
 mcs.metadata:
   componentName: ODA Setup Intake
-  description: Collect the original setup choices and return confirmed context for Learn retrieval.
+  description: Collect the setup decision points after the user chooses to go deeper, and return confirmed context.
 kind: AdaptiveDialog
 modelDescription: |-
-  Use this topic when the user asks for help setting up ODA or an On-Demand
-  Assessment without a specific factual question, asks to start setup from the
-  beginning, or requests a guided setup walkthrough for Microsoft Entra ID or
-  Active Directory Assessment. For example, "I need help setting up ODA" or
-  "  Walk me through ODA setup". This topic only collects and confirms the setup
-  choices and returns them as typed outputs. Its output is not a research plan,
-  technical evidence, or an answer. After this topic, use ODA General Setup and
-  the topic for the confirmed assessment (ODA Microsoft Entra ID Setup or ODA
-  Active Directory Setup), passing these outputs, then use Microsoft Learn Docs
-  MCP Server to retrieve current guidance before answering. Do not use this
-  topic for direct factual questions about
-  a named prerequisite, permission, error, or command; use the configured
-  reference sources directly for those questions.
+  Use this topic only after ODA Setup Overview, when the user has chosen to go
+  into a specific assessment's setup, specific steps, or a detailed end-to-end
+  guide, or when the user directly asks for a guided setup walkthrough for
+  Microsoft Entra ID or Active Directory. Do not use it for a generic request
+  such as "I need help setting up ODA"; use ODA Setup Overview first. This topic
+  only collects and confirms the setup choices and returns them as typed
+  outputs. Its output is not a research plan, technical evidence, or an answer.
+  After this topic, use ODA General Setup and the topic for the confirmed
+  assessment (ODA Microsoft Entra ID Setup or ODA Active Directory Setup),
+  passing these outputs, then use Microsoft Learn Docs MCP Server to retrieve
+  current guidance before answering. Do not use this topic for direct factual
+  questions about a named prerequisite, permission, error, or command; use the
+  configured reference sources directly for those questions.
 beginDialog:
   kind: OnRecognizedIntent
   id: main
   intent: {}
   actions:
     - kind: Question
-      id: question_setupPath
+      id: question_assessment
       alwaysPrompt: true
-      variable: init:Topic.SetupPath
-      prompt: Do you need to start from the beginning or want help with a specific assessment?
+      variable: init:Topic.Assessment
+      prompt: Which assessment do you want to configure?
       entity:
         kind: EmbeddedEntity
         definition:
           kind: ClosedListEntity
           items:
-            - id: FromBeginning
-              displayName: From the beginning
+            - id: EntraID
+              displayName: Microsoft Entra ID
               synonyms:
-                - Start from the beginning
-                - Beginning
-                - Start over
+                - Entra ID
+                - Entra
+                - Azure Active Directory
 
-            - id: SpecificAssessment
-              displayName: A specific assessment
+            - id: ActiveDirectory
+              displayName: Active Directory
               synonyms:
-                - Specific assessment
-                - Assessment-specific help
+                - AD
+                - Active Directory Assessment
 
     - kind: Question
       id: question_connectorSubscription
@@ -138,34 +138,11 @@ beginDialog:
                 - Unsure
                 - Unknown
 
-    - kind: Question
-      id: question_assessment
-      alwaysPrompt: true
-      variable: init:Topic.Assessment
-      prompt: Which assessment do you want to configure?
-      entity:
-        kind: EmbeddedEntity
-        definition:
-          kind: ClosedListEntity
-          items:
-            - id: EntraID
-              displayName: Microsoft Entra ID
-              synonyms:
-                - Entra ID
-                - Entra
-                - Azure Active Directory
-
-            - id: ActiveDirectory
-              displayName: Active Directory
-              synonyms:
-                - AD
-                - Active Directory Assessment
-
     - kind: ConditionGroup
-      id: condition_specificAssessment
+      id: condition_helpLevel
       conditions:
-        - id: condition_specificQuestion
-          condition: =Text(Topic.SetupPath) = "A specific assessment"
+        - id: condition_askHelpLevel
+          condition: =true
           actions:
             - kind: Question
               id: question_helpLevel
@@ -286,11 +263,6 @@ beginDialog:
                               entity: StringPrebuiltEntity
 
     - kind: SetVariable
-      id: setVariable_outSetupPath
-      variable: Topic.SetupPathText
-      value: =Text(Topic.SetupPath)
-
-    - kind: SetVariable
       id: setVariable_outAssessment
       variable: Topic.AssessmentText
       value: =Text(Topic.Assessment)
@@ -314,8 +286,7 @@ beginDialog:
       id: setVariable_outMode
       variable: Topic.ResponseModeText
       value: |-
-        =If(Text(Topic.SetupPath) = "From the beginning", "Overview",
-            Text(Topic.HelpLevel) = "General guidance", "Overview",
+        =If(Text(Topic.HelpLevel) = "General guidance", "Overview",
             Text(Topic.HelpLevel) = "Specific steps", "Specific steps",
             "End-to-end")
 
@@ -331,11 +302,6 @@ beginDialog:
 inputType: {}
 outputType:
   properties:
-    SetupPathText:
-      displayName: Setup path
-      description: 'Value is From the beginning or A specific assessment.'
-      type: String
-
     AssessmentText:
       displayName: Assessment
       description: 'Value is Microsoft Entra ID or Active Directory.'

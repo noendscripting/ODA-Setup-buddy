@@ -1,0 +1,37 @@
+mcs.metadata:
+  componentName: ODA Setup Overview
+  description: Research plan for a generic ODA setup request: overview, decision points, and next options.
+kind: AdaptiveDialog
+modelDescription: |-
+  Use this topic for a generic request to set up an On-Demand Assessment, for
+  example "I want to set up an assessment", "Help me set up ODA", or "Where do I
+  start with ODA". Do not use it for a specific question about a named
+  prerequisite, permission, step, error, or command, or after the user has
+  chosen a specific assessment, steps, or end-to-end guide (use ODA Setup Intake
+  then). It returns OverviewPlan, a research plan and not technical evidence or
+  an answer. After it returns, retrieve current guidance with Microsoft Learn
+  Docs MCP Server, then answer with the overview, the decision points, and the
+  next options. Do not run ODA Setup Intake in the same turn.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SetVariable
+      id: setVariable_overviewPlan
+      variable: Topic.OverviewPlan
+      value: |-
+        ="Generic setup request. Do not ask the setup questions first and do not run ODA Setup Intake in this turn. Use focused Learn MCP searches (search, then fetch applicable pages), starting at https://learn.microsoft.com/en-us/services-hub/microsoft-engage-center/health/get-started-with-on-demand-assessments, to give a top-level overview of the On-Demand Assessment setup tasks in order of precedence (prerequisites, setup and configuration, validation checks), without detailed procedures and without assuming a scenario or assessment. " &
+        "Then add a Decision points section listing, as questions only, the choices that change an accurate answer: (1) which assessment (Microsoft Entra ID or Active Directory); (2) whether the Engage Center Connector and the Log Analytics workspace are in the same Azure subscription; (3) whether the Log Analytics workspace is the one currently selected or linked in the Engage Center Connector or a different one; (4) whether the collector VM is hosted in Azure or outside Azure and needs Azure Arc; (5) what kind of help is needed. State how a choice changes the steps only where a retrieved page supports it, with an embedded link; otherwise list the question without explanation. " &
+        "End by asking what the user wants next, offering: go into a specific assessment's setup, get specific steps, get a detailed end-to-end guide, or something else such as troubleshooting. Show source coverage with embedded links or an explicit missing/unclear/conflicting status."
+
+    - kind: EndDialog
+      id: end_overview
+
+inputType: {}
+outputType:
+  properties:
+    OverviewPlan:
+      displayName: Generic ODA setup research plan
+      description: Research plan for a generic setup request. This is not a technical answer or evidence that documentation was retrieved.
+      type: String
