@@ -3,19 +3,17 @@ mcs.metadata:
   description: Collect the setup decision points after the user chooses to go deeper, and return confirmed context.
 kind: AdaptiveDialog
 modelDescription: |-
-  Use this topic only after ODA Setup Overview, when the user has chosen to go
-  into a specific assessment's setup, specific steps, or a detailed end-to-end
-  guide, or when the user directly asks for a guided setup walkthrough for
-  Microsoft Entra ID or Active Directory. Do not use it for a generic request
-  such as "I need help setting up ODA"; use ODA Setup Overview first. This topic
-  only collects and confirms the setup choices and returns them as typed
-  outputs. Its output is not a research plan, technical evidence, or an answer.
-  After this topic, use ODA General Setup and the topic for the confirmed
-  assessment (ODA Microsoft Entra ID Setup or ODA Active Directory Setup),
-  passing these outputs, then use Microsoft Learn Docs MCP Server to retrieve
-  current guidance before answering. Do not use this topic for direct factual
-  questions about a named prerequisite, permission, error, or command; use the
-  configured reference sources directly for those questions.
+  Use only after ODA Setup Overview, when the user chose to go into a specific
+  assessment's setup, specific steps, or an end-to-end guide, or directly asks
+  for a guided setup walkthrough for Microsoft Entra ID or Active Directory.
+  Not for a generic request such as "I need help setting up ODA" (use ODA Setup
+  Overview first) or for direct factual questions. It only collects setup
+  choices and returns typed outputs, not a plan, evidence, or an answer. Call it
+  once per request; assessment, subscription, workspace, and collector answers
+  are remembered for the conversation and not asked again ("start over" clears
+  them). Afterwards use ODA General Setup and the confirmed assessment's topic,
+  passing these outputs, then retrieve guidance with Microsoft Learn Docs MCP
+  Server before answering.
 beginDialog:
   kind: OnRecognizedIntent
   id: main
@@ -23,8 +21,8 @@ beginDialog:
   actions:
     - kind: Question
       id: question_assessment
-      alwaysPrompt: true
-      variable: init:Topic.Assessment
+      alwaysPrompt: false
+      variable: init:Global.ODAAssessment
       prompt: Which assessment do you want to configure?
       entity:
         kind: EmbeddedEntity
@@ -46,8 +44,8 @@ beginDialog:
 
     - kind: Question
       id: question_connectorSubscription
-      alwaysPrompt: true
-      variable: init:Topic.ConnectorSubscription
+      alwaysPrompt: false
+      variable: init:Global.ODASubscription
       prompt: Will the Engage Center Connector be located in the same Azure subscription as the Log Analytics workspace?
       entity:
         kind: EmbeddedEntity
@@ -75,8 +73,8 @@ beginDialog:
 
     - kind: Question
       id: question_workspace
-      alwaysPrompt: true
-      variable: init:Topic.WorkspaceChoice
+      alwaysPrompt: false
+      variable: init:Global.ODAWorkspace
       prompt: Will assessment data go to the Log Analytics workspace that is currently selected or linked in the Engage Center Connector, or to a different workspace?
       entity:
         kind: EmbeddedEntity
@@ -107,8 +105,8 @@ beginDialog:
 
     - kind: Question
       id: question_collectorLocation
-      alwaysPrompt: true
-      variable: init:Topic.CollectorLocation
+      alwaysPrompt: false
+      variable: init:Global.ODACollector
       prompt: Will the collector VM be hosted in Azure, or outside Azure (which requires Azure Arc)?
       entity:
         kind: EmbeddedEntity
@@ -265,22 +263,22 @@ beginDialog:
     - kind: SetVariable
       id: setVariable_outAssessment
       variable: Topic.AssessmentText
-      value: =Text(Topic.Assessment)
+      value: =Text(Global.ODAAssessment)
 
     - kind: SetVariable
       id: setVariable_outSubscription
       variable: Topic.SubscriptionText
-      value: =Text(Topic.ConnectorSubscription)
+      value: =Text(Global.ODASubscription)
 
     - kind: SetVariable
       id: setVariable_outWorkspace
       variable: Topic.WorkspaceText
-      value: =Text(Topic.WorkspaceChoice)
+      value: =Text(Global.ODAWorkspace)
 
     - kind: SetVariable
       id: setVariable_outCollector
       variable: Topic.CollectorText
-      value: =Text(Topic.CollectorLocation)
+      value: =Text(Global.ODACollector)
 
     - kind: SetVariable
       id: setVariable_outMode
