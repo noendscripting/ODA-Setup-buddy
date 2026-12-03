@@ -1,6 +1,6 @@
 mcs.metadata:
   componentName: ODA Setup Overview
-  description: Research plan for a generic ODA setup request: overview, decision points, and next options.
+  description: "Research plan for a generic ODA setup request: overview, decision points, and next options."
 kind: AdaptiveDialog
 modelDescription: |-
   Use this topic for a generic request to set up an On-Demand Assessment, for
