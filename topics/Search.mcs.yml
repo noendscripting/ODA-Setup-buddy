@@ -7,13 +7,37 @@ beginDialog:
   id: main
   priority: -1
   actions:
+    - kind: ConditionGroup
+      id: out-of-scope-check
+      conditions:
+        - id: out-of-scope
+          condition: =Or("active directory security" in Lower(System.Activity.Text), "ad security" in Lower(System.Activity.Text), "adsecurity" in Lower(System.Activity.Text), "ad-security" in Lower(System.Activity.Text))
+          actions:
+            - kind: SendActivity
+              id: out-of-scope-message
+              activity: |-
+                Active Directory Security is a different On-Demand Assessment from Active Directory and Microsoft Entra ID. I currently support setup and configuration for the **Microsoft Entra ID** and **Active Directory** assessments only, so I can't provide setup steps for Active Directory Security yet.
+
+                You can ask me about Microsoft Entra ID or Active Directory instead, or follow the [Active Directory Security getting started page](https://learn.microsoft.com/en-us/services-hub/microsoft-engage-center/health/getting-started-adsecurity) directly. I haven't validated its content.
+
+            - kind: EndDialog
+              id: out-of-scope-end
+              clearTopicQueue: true
+
     - kind: SearchAndSummarizeContent
       id: search-content
       variable: Topic.Answer
       userInput: =System.Activity.Text
       additionalInstructions: |-
         Answer ODA setup and configuration questions for Microsoft Entra ID and
-        Active Directory assessments using current approved knowledge. Both the
+        Active Directory assessments only, using current approved knowledge. For
+        any other assessment, including Active Directory Security, state that it
+        is outside the current scope and provide no setup steps. Answer only if
+        the question is clearly about setting up, configuring, or troubleshooting
+        an ODA or a technology it requires for that ODA. When in doubt, or for
+        general chat, concepts (how Kerberos works), or other uses of a
+        technology (adding an application with OIDC to Entra), reply only "This
+        is outside my area of expertise" and give no explanation. Both the
         shared setup guidance and assessment-specific instructions are on
         Microsoft Learn. Use static files (PDFs, Word, PowerPoint, Excel) only
         from the ODA SharePoint knowledge source, never from Learn or other

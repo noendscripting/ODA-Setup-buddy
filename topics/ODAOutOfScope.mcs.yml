@@ -1,0 +1,29 @@
+mcs.metadata:
+  componentName: ODA Out of Scope
+  description: Declines questions outside On-Demand Assessment setup and the technologies required to implement it.
+kind: AdaptiveDialog
+modelDescription: |-
+  Use this topic unless the question is clearly about setting up, configuring,
+  or troubleshooting an On-Demand Assessment (currently Microsoft Entra ID and
+  Active Directory), including a required technology used for that ODA. When in
+  doubt, use this topic. Examples to decline: conceptual questions ("how does
+  Kerberos work?"), other uses of a technology ("add an application with OIDC
+  to Entra", "create a VM", "write a script"), other products, general chat,
+  and any question that does not mention or clearly imply an ODA. Do not use it
+  for clear ODA tasks, such as Azure Arc onboarding for the collector or Azure
+  Monitor Agent, DCR, or Log Analytics ingestion for an assessment. It declines
+  politely and does not answer.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SendActivity
+      id: out-of-scope-reply
+      activity: |-
+        This is outside my area of expertise. I help with setting up and troubleshooting On-Demand Assessments for Microsoft Entra ID and Active Directory, including the technologies needed to implement them: Windows Server, Azure subscription roles, Azure Monitor and Azure Monitor Agent, data collection rules, Azure Arc, Log Analytics, and related networking.
+
+        If your question is about a specific ODA setup or troubleshooting step, tell me which assessment and step and I'll look into it.
+
+    - kind: EndDialog
+      id: out-of-scope-end
