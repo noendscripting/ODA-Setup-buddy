@@ -97,21 +97,21 @@ beginDialog:
               value: =Topic.GuessCollector
 
     - kind: ConditionGroup
+      id: condition_assessmentUnclear
+      conditions:
+        - id: condition_assessmentHintGiven
+          condition: =IsBlank(Global.ODAAssessmentText) && !IsBlank(Topic.AssessmentHint)
+          actions:
+            - kind: SendActivity
+              id: sendMessage_assessmentUnclear
+              activity: I'm not clear what assessment you mean, could you select one from the list?
+
+    - kind: ConditionGroup
       id: condition_askAssessment
       conditions:
         - id: condition_assessmentUnknown
           condition: =IsBlank(Global.ODAAssessmentText)
           actions:
-            - kind: ConditionGroup
-              id: condition_assessmentUnclear
-              conditions:
-                - id: condition_assessmentHintGiven
-                  condition: =!IsBlank(Topic.AssessmentHint)
-                  actions:
-                    - kind: SendActivity
-                      id: sendMessage_assessmentUnclear
-                      activity: I'm not clear what assessment you mean, could you select one from the list?
-
             - kind: Question
               id: question_assessment
               alwaysPrompt: true
@@ -200,7 +200,6 @@ beginDialog:
                       displayName: Same workspace as the connector
                       synonyms:
                         - Same workspace
-                        - Same
                         - The linked workspace
                         - Currently selected
 
@@ -208,7 +207,6 @@ beginDialog:
                       displayName: A different workspace
                       synonyms:
                         - Different workspace
-                        - Different
                         - Another workspace
 
                     - id: WorkspaceUnknown
@@ -244,7 +242,6 @@ beginDialog:
                       synonyms:
                         - Azure VM
                         - Azure
-                        - Yes
 
                     - id: OutsideAzure
                       displayName: Outside Azure (Azure Arc)
@@ -253,7 +250,6 @@ beginDialog:
                         - Azure Arc
                         - Arc
                         - On-premises
-                        - No
 
                     - id: LocationUnknown
                       displayName: I don't know
@@ -267,129 +263,131 @@ beginDialog:
               variable: Global.ODACollectorText
               value: =Text(Topic.CollectorLocation)
 
+    - kind: Question
+      id: question_helpLevel
+      alwaysPrompt: true
+      variable: init:Topic.HelpLevel
+      prompt: What kind of help do you need?
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - id: GeneralGuidance
+              displayName: General guidance
+              synonyms:
+                - Overview
+                - High level
+                - General
+
+            - id: SpecificSteps
+              displayName: Specific steps
+              synonyms:
+                - Specific
+                - Certain steps
+                - A step
+
+            - id: EndToEnd
+              displayName: Detailed end-to-end guide
+              synonyms:
+                - End to end
+                - Detailed guide
+                - Full setup
+                - Detailed
+
     - kind: ConditionGroup
-      id: condition_helpLevel
+      id: condition_specificSteps
       conditions:
-        - id: condition_askHelpLevel
-          condition: =true
+        - id: condition_askSteps
+          condition: =Text(Topic.HelpLevel) = "Specific steps"
           actions:
             - kind: Question
-              id: question_helpLevel
+              id: question_steps
               alwaysPrompt: true
-              variable: init:Topic.HelpLevel
-              prompt: What kind of help do you need?
+              variable: init:Topic.StepsChoice
+              prompt: Which steps do you need help with?
               entity:
                 kind: EmbeddedEntity
                 definition:
                   kind: ClosedListEntity
                   items:
-                    - id: GeneralGuidance
-                      displayName: General guidance
+                    - id: StepAll
+                      displayName: All steps (end-to-end)
                       synonyms:
-                        - Overview
-                        - High level
-                        - General
-
-                    - id: SpecificSteps
-                      displayName: Specific steps
-                      synonyms:
-                        - Specific
-                        - Certain steps
-                        - A step
-
-                    - id: EndToEnd
-                      displayName: Detailed end-to-end guide
-                      synonyms:
+                        - All steps
                         - End to end
-                        - Detailed guide
+                        - Everything
                         - Full setup
-                        - Detailed
 
-            - kind: ConditionGroup
-              id: condition_specificSteps
-              conditions:
-                - id: condition_askSteps
-                  condition: =Text(Topic.HelpLevel) = "Specific steps"
-                  actions:
-                    - kind: Question
-                      id: question_steps
-                      alwaysPrompt: true
-                      variable: init:Topic.StepsChoice
-                      prompt: Which steps do you need help with?
-                      entity:
-                        kind: EmbeddedEntity
-                        definition:
-                          kind: ClosedListEntity
-                          items:
-                            - id: StepRequirements
-                              displayName: Requirements and RBAC
-                              synonyms:
-                                - Prerequisites
-                                - Permissions
-                                - Roles
+                    - id: StepRequirements
+                      displayName: Requirements and RBAC
+                      synonyms:
+                        - Prerequisites
+                        - Permissions
+                        - Roles
 
-                            - id: StepConnector
-                              displayName: Engage Center Connector and workspace linking
-                              synonyms:
-                                - Connector
-                                - Workspace linking
-                                - Link workspace
+                    - id: StepConnector
+                      displayName: Engage Center Connector and workspace linking
+                      synonyms:
+                        - Connector
+                        - Workspace linking
+                        - Link workspace
 
-                            - id: StepAddAssessment
-                              displayName: Adding the assessment to the connector
-                              synonyms:
-                                - Add assessment
-                                - Target machine
-                                - Working directory
+                    - id: StepAddAssessment
+                      displayName: Adding the assessment to the connector
+                      synonyms:
+                        - Add assessment
+                        - Target machine
+                        - Working directory
 
-                            - id: StepBinaries
-                              displayName: Binary delivery to the collector VM
-                              synonyms:
-                                - Binaries
-                                - Extensions
-                                - Software delivery
+                    - id: StepBinaries
+                      displayName: Binary delivery to the collector VM
+                      synonyms:
+                        - Binaries
+                        - Extensions
+                        - Software delivery
 
-                            - id: StepCollector
-                              displayName: Collector preparation, Azure Monitor Agent and DCR
-                              synonyms:
-                                - Collector
-                                - Azure Monitor Agent
-                                - AMA
-                                - DCR
-                                - Azure Arc
+                    - id: StepCollector
+                      displayName: Collector preparation, Azure Monitor Agent and DCR
+                      synonyms:
+                        - Collector
+                        - Azure Monitor Agent
+                        - AMA
+                        - DCR
+                        - Azure Arc
 
-                            - id: StepIngestion
-                              displayName: Log Analytics ingestion and validation
-                              synonyms:
-                                - Ingestion
-                                - Log Analytics
-                                - Validation
+                    - id: StepIngestion
+                      displayName: Log Analytics ingestion and validation
+                      synonyms:
+                        - Ingestion
+                        - Log Analytics
+                        - Validation
 
-                            - id: StepTask
-                              displayName: Assessment task setup, execution and results
-                              synonyms:
-                                - Task
-                                - Scheduled task
-                                - Results
+                    - id: StepTask
+                      displayName: Assessment task setup, execution and results
+                      synonyms:
+                        - Task
+                        - Scheduled task
+                        - Results
 
-                            - id: StepOther
-                              displayName: Something else
-                              synonyms:
-                                - Other
-                                - Not listed
+                    - id: StepOther
+                      displayName: Something else
+                      synonyms:
+                        - Other
+                        - Not listed
 
-                    - kind: ConditionGroup
-                      id: condition_otherSteps
-                      conditions:
-                        - id: condition_askOther
-                          condition: =Text(Topic.StepsChoice) = "Something else"
-                          actions:
-                            - kind: Question
-                              id: question_stepsOther
-                              alwaysPrompt: true
-                              variable: init:Topic.StepsOther
-                              prompt: Describe the setup step or configuration question you need help with.
-                              entity: StringPrebuiltEntity
+    - kind: ConditionGroup
+      id: condition_otherSteps
+      conditions:
+        - id: condition_askOther
+          condition: =Text(Topic.HelpLevel) = "Specific steps" && Text(Topic.StepsChoice) = "Something else"
+          actions:
+            - kind: Question
+              id: question_stepsOther
+              alwaysPrompt: true
+              variable: init:Topic.StepsOther
+              prompt: Describe the setup step or configuration question you need help with.
+              entity: StringPrebuiltEntity
 
     - kind: SetVariable
       id: setVariable_outAssessment
@@ -416,14 +414,14 @@ beginDialog:
       variable: Topic.ResponseModeText
       value: |-
         =If(Text(Topic.HelpLevel) = "General guidance", "Overview",
-            Text(Topic.HelpLevel) = "Specific steps", "Specific steps",
+            Text(Topic.HelpLevel) = "Specific steps" && Text(Topic.StepsChoice) <> "All steps (end-to-end)", "Specific steps",
             "End-to-end")
 
     - kind: SetVariable
       id: setVariable_outQuestion
       variable: Topic.QuestionText
       value: |-
-        =If(Text(Topic.StepsChoice) = "Something else", Coalesce(Topic.StepsOther, ""), Coalesce(Text(Topic.StepsChoice), ""))
+        =If(Text(Topic.HelpLevel) = "Specific steps" && Text(Topic.StepsChoice) <> "All steps (end-to-end)", If(Text(Topic.StepsChoice) = "Something else", Coalesce(Topic.StepsOther, ""), Coalesce(Text(Topic.StepsChoice), "")), "")
 
     - kind: EndDialog
       id: end_setupIntake
