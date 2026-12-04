@@ -21,40 +21,80 @@ beginDialog:
   intent: {}
   actions:
     - kind: SetVariable
-      id: setVariable_prefillAssessment
-      variable: init:Global.ODAAssessmentText
+      id: setVariable_guessAssessment
+      variable: Topic.GuessAssessment
       value: |-
-        =If(!IsBlank(Global.ODAAssessmentText), Global.ODAAssessmentText,
-            "entra" in Lower(Coalesce(Topic.AssessmentHint, "")) || "azure ad" in Lower(Coalesce(Topic.AssessmentHint, "")) || "azure active directory" in Lower(Coalesce(Topic.AssessmentHint, "")), "Microsoft Entra ID",
+        =If("entra" in Lower(Coalesce(Topic.AssessmentHint, "")) || "azure ad" in Lower(Coalesce(Topic.AssessmentHint, "")) || "azure active directory" in Lower(Coalesce(Topic.AssessmentHint, "")), "Microsoft Entra ID",
             "active directory" in Lower(Coalesce(Topic.AssessmentHint, "")) || " ad " in Lower(" " & Coalesce(Topic.AssessmentHint, "") & " "), "Active Directory",
             "")
 
     - kind: SetVariable
-      id: setVariable_prefillSubscription
-      variable: init:Global.ODASubscriptionText
+      id: setVariable_guessSubscription
+      variable: Topic.GuessSubscription
       value: |-
-        =If(!IsBlank(Global.ODASubscriptionText), Global.ODASubscriptionText,
-            "different" in Lower(Coalesce(Topic.SubscriptionHint, "")), "Different subscription",
+        =If("different" in Lower(Coalesce(Topic.SubscriptionHint, "")), "Different subscription",
             "same" in Lower(Coalesce(Topic.SubscriptionHint, "")), "Same subscription",
             "")
 
     - kind: SetVariable
-      id: setVariable_prefillWorkspace
-      variable: init:Global.ODAWorkspaceText
+      id: setVariable_guessWorkspace
+      variable: Topic.GuessWorkspace
       value: |-
-        =If(!IsBlank(Global.ODAWorkspaceText), Global.ODAWorkspaceText,
-            "different" in Lower(Coalesce(Topic.WorkspaceHint, "")) || "another" in Lower(Coalesce(Topic.WorkspaceHint, "")), "A different workspace",
+        =If("different" in Lower(Coalesce(Topic.WorkspaceHint, "")) || "another" in Lower(Coalesce(Topic.WorkspaceHint, "")), "A different workspace",
             "same" in Lower(Coalesce(Topic.WorkspaceHint, "")) || "linked" in Lower(Coalesce(Topic.WorkspaceHint, "")) || "currently" in Lower(Coalesce(Topic.WorkspaceHint, "")), "Same workspace as the connector",
             "")
 
     - kind: SetVariable
-      id: setVariable_prefillCollector
-      variable: init:Global.ODACollectorText
+      id: setVariable_guessCollector
+      variable: Topic.GuessCollector
       value: |-
-        =If(!IsBlank(Global.ODACollectorText), Global.ODACollectorText,
-            "arc" in Lower(Coalesce(Topic.CollectorHint, "")) || "outside" in Lower(Coalesce(Topic.CollectorHint, "")) || "on-prem" in Lower(Coalesce(Topic.CollectorHint, "")) || "on prem" in Lower(Coalesce(Topic.CollectorHint, "")), "Outside Azure (Azure Arc)",
+        =If("arc" in Lower(Coalesce(Topic.CollectorHint, "")) || "outside" in Lower(Coalesce(Topic.CollectorHint, "")) || "on-prem" in Lower(Coalesce(Topic.CollectorHint, "")) || "on prem" in Lower(Coalesce(Topic.CollectorHint, "")), "Outside Azure (Azure Arc)",
             "azure" in Lower(Coalesce(Topic.CollectorHint, "")), "In Azure",
             "")
+
+    - kind: ConditionGroup
+      id: condition_prefillAssessment
+      conditions:
+        - id: condition_prefillAssessmentItem
+          condition: =IsBlank(Global.ODAAssessmentText) && !IsBlank(Topic.GuessAssessment)
+          actions:
+            - kind: SetVariable
+              id: setVariable_prefillAssessment
+              variable: init:Global.ODAAssessmentText
+              value: =Topic.GuessAssessment
+
+    - kind: ConditionGroup
+      id: condition_prefillSubscription
+      conditions:
+        - id: condition_prefillSubscriptionItem
+          condition: =IsBlank(Global.ODASubscriptionText) && !IsBlank(Topic.GuessSubscription)
+          actions:
+            - kind: SetVariable
+              id: setVariable_prefillSubscription
+              variable: init:Global.ODASubscriptionText
+              value: =Topic.GuessSubscription
+
+    - kind: ConditionGroup
+      id: condition_prefillWorkspace
+      conditions:
+        - id: condition_prefillWorkspaceItem
+          condition: =IsBlank(Global.ODAWorkspaceText) && !IsBlank(Topic.GuessWorkspace)
+          actions:
+            - kind: SetVariable
+              id: setVariable_prefillWorkspace
+              variable: init:Global.ODAWorkspaceText
+              value: =Topic.GuessWorkspace
+
+    - kind: ConditionGroup
+      id: condition_prefillCollector
+      conditions:
+        - id: condition_prefillCollectorItem
+          condition: =IsBlank(Global.ODACollectorText) && !IsBlank(Topic.GuessCollector)
+          actions:
+            - kind: SetVariable
+              id: setVariable_prefillCollector
+              variable: init:Global.ODACollectorText
+              value: =Topic.GuessCollector
 
     - kind: ConditionGroup
       id: condition_askAssessment
