@@ -49,6 +49,9 @@ beginDialog:
         permissions, Engage Center/Connector roles, assessment binary delivery,
         collector/agent configuration, Log Analytics ingestion, and validation.
         A link or page title is not evidence that its contents were retrieved.
+        A DCR is control-plane configuration, never a step in the data path;
+        do not infer working-directory, AMA, or DCR mechanics from general Azure
+        content, and do not open with claims of completeness.
         If required content is missing, identify the gap and withhold the
         affected steps. Do not broaden version lists, merge Azure VM and Arc
         paths, or make scenario choices into universal requirements.
